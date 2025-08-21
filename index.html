@@ -278,45 +278,6 @@
       box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2) !important;
     }
     
-    .debug-panel {
-      background-color: #f8f9fa;
-      border: 1px solid #dee2e6;
-      border-radius: 8px;
-      padding: 15px;
-      margin-top: 20px;
-      font-family: monospace;
-      font-size: 14px;
-      max-height: 200px;
-      overflow-y: auto;
-    }
-    
-    .debug-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    
-    .debug-toggle {
-      cursor: pointer;
-      color: var(--primary);
-    }
-    
-    .debug-content {
-      display: block;
-    }
-    
-    .debug-line {
-      margin-bottom: 5px;
-      padding: 3px;
-      border-bottom: 1px solid #eee;
-    }
-    
-    .debug-timestamp {
-      color: #6c757d;
-      margin-right: 10px;
-    }
-    
     @media (max-width: 768px) {
       .controls {
         flex-direction: column;
@@ -354,11 +315,6 @@
       <button class="btn btn-success" onclick="showAddForm()">
         <i class="fas fa-plus"></i> Add New Member
       </button>
-      <!--
-      <button class="btn btn-warning" onclick="toggleDebug()">
-        <i class="fas fa-bug"></i> Debug
-      </button>
-      -->
     </div>
 
     <div id="formContainer" class="form-container">
@@ -444,45 +400,16 @@
         </tbody>
       </table>
     </div>
-
-    <div hidden class="debug-panel">
-      <div class="debug-header">
-        <h3>Debug Console</h3>
-        <span class="debug-toggle" onclick="clearDebug()"><i class="fas fa-trash"></i> Clear</span>
-      </div>
-      <div id="debugContent" class="debug-content"></div>
-    </div>
   </div>
 
   <script>
-    // Debug functions
-    function logDebug(message) {
-      const debugContent = document.getElementById('debugContent');
-      const timestamp = new Date().toLocaleTimeString();
-      const line = document.createElement('div');
-      line.className = 'debug-line';
-      line.innerHTML = `<span class="debug-timestamp">[${timestamp}]</span> ${message}`;
-      debugContent.appendChild(line);
-      debugContent.scrollTop = debugContent.scrollHeight;
-    }
+    // API configuration - UPDATE THIS to match your remote API
+    const API_BASE_URL = 'https://softwaretech.page.gd';
     
-    function toggleDebug() {
-      const debugContent = document.getElementById('debugContent');
-      debugContent.style.display = debugContent.style.display === 'block' ? 'none' : 'block';
-    }
-    
-    function clearDebug() {
-      document.getElementById('debugContent').innerHTML = '';
-    }
-
     // API helper function
-    async function api(method, url, data) {
+    async function api(method, endpoint, data) {
       try {
-        logDebug(`API Call: ${method} ${url}`);
-        if (data) {
-          logDebug(`Request Data: ${JSON.stringify(data)}`);
-        }
-        
+        const url = `${API_BASE_URL}/${endpoint}`;
         const options = {
           method,
           headers: {'Content-Type': 'application/json'}
@@ -493,30 +420,15 @@
         }
         
         const response = await fetch(url, options);
-        const responseText = await response.text();
-        
-        logDebug(`Response Status: ${response.status}`);
-        logDebug(`Response Body: ${responseText}`);
         
         if (!response.ok) {
-          let errorData = { error: `HTTP error! status: ${response.status}` };
-          try {
-            errorData = JSON.parse(responseText);
-          } catch (e) {
-            // If response is not JSON, use the text as error message
-            errorData.error = responseText || errorData.error;
-          }
-          throw new Error(errorData.error);
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
         }
         
-        // Try to parse as JSON, return text if not JSON
-        try {
-          return JSON.parse(responseText);
-        } catch (e) {
-          return responseText;
-        }
+        return await response.json();
       } catch (error) {
-        logDebug(`API Error: ${error.message}`);
+        console.error('API call failed:', error);
         showStatus('Error: ' + error.message, 'error');
         throw error;
       }
@@ -528,7 +440,6 @@
 
     // DOM loaded event
     document.addEventListener('DOMContentLoaded', () => {
-      logDebug('Application loaded');
       getAll();
     });
 
@@ -536,12 +447,10 @@
     async function getAll() {
       try {
         showStatus('Loading members...', 'info');
-        logDebug('Fetching all members');
         const members = await api('GET', 'api.php');
         allMembers = Array.isArray(members) ? members : [members];
         renderMembers(allMembers);
         showStatus('Members loaded successfully', 'success');
-        logDebug(`Loaded ${allMembers.length} members`);
       } catch (error) {
         // Error is already handled in the api function
       }
@@ -550,7 +459,6 @@
     // Filter members based on search input
     function filterMembers() {
       const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-      logDebug(`Filtering members with term: ${searchTerm}`);
       
       if (!searchTerm) {
         renderMembers(allMembers);
@@ -565,7 +473,6 @@
       );
       
       renderMembers(filteredMembers);
-      logDebug(`Found ${filteredMembers.length} matching members`);
     }
 
     // Render members to the table
@@ -616,7 +523,6 @@
 
     // Show add form
     function showAddForm() {
-      logDebug('Showing add form');
       resetForm();
       document.getElementById('formTitle').textContent = 'Add New Member';
       document.getElementById('formContainer').style.display = 'block';
@@ -624,7 +530,6 @@
 
     // Hide form
     function hideForm() {
-      logDebug('Hiding form');
       document.getElementById('formContainer').style.display = 'none';
       resetForm();
     }
@@ -639,20 +544,15 @@
       inputs.forEach(input => {
         input.classList.remove('error');
       });
-      
-      logDebug('Form reset');
     }
 
     // Edit member
     async function editMember(id) {
       try {
         showStatus('Loading member details...', 'info');
-        logDebug(`Editing member with ID: ${id}`);
         const member = await api('GET', `api.php?id=${id}`);
         
         if (member) {
-          logDebug(`Member data loaded: ${JSON.stringify(member)}`);
-          
           // Populate form fields
           document.getElementById('ID').value = member.ID || '';
           document.getElementById('MFrom').value = member.MFrom || '';
@@ -669,7 +569,6 @@
           document.getElementById('formTitle').textContent = 'Edit Member';
           document.getElementById('formContainer').style.display = 'block';
           showStatus('Member loaded for editing', 'success');
-          logDebug('Form populated with member data');
         }
       } catch (error) {
         // Error is already handled in the api function
@@ -692,29 +591,24 @@
           Message: document.getElementById('Message').value
         };
         
-        logDebug(`Saving member data: ${JSON.stringify(memberData)}`);
         showStatus('Saving member...', 'info');
         
         if (currentEditId) {
           // Update existing member - include ID in the data
           memberData.ID = currentEditId;
-          logDebug(`Updating member with ID: ${currentEditId}`);
           const result = await api('PUT', 'api.php', memberData);
           
           if (result && result.affected !== undefined) {
             showStatus('Member updated successfully', 'success');
-            logDebug(`Update result: ${JSON.stringify(result)}`);
           } else {
             throw new Error('Update failed - no rows affected');
           }
         } else {
           // Create new member
-          logDebug('Creating new member');
           const result = await api('POST', 'api.php', memberData);
           
           if (result && result.id !== undefined) {
             showStatus('Member created successfully', 'success');
-            logDebug(`Create result: ${JSON.stringify(result)}`);
           } else {
             throw new Error('Create failed - no ID returned');
           }
@@ -728,25 +622,20 @@
       }
     }
 
-    // Delete member - FIXED VERSION
+    // Delete member
     async function deleteMember(id) {
       if (!confirm('Are you sure you want to delete this member? This action cannot be undone.')) {
-        logDebug('Delete operation cancelled by user');
         return;
       }
       
       try {
         showStatus('Deleting member...', 'info');
-        logDebug(`Deleting member with ID: ${id}`);
-        
-        // Use the correct URL format for DELETE requests
         const result = await api('DELETE', `api.php?id=${id}`);
         
         if (result && result.deleted !== undefined) {
           showStatus('Member deleted successfully', 'success');
-          logDebug(`Delete result: ${JSON.stringify(result)}`);
         } else {
-          throw new Error('Delete failed - no confirmation received');
+          throw new Error('Delete failed');
         }
         
         getAll();
@@ -770,7 +659,6 @@
       }
       
       statusElement.style.display = 'block';
-      logDebug(`Status: ${type} - ${message}`);
       
       // Auto-hide success messages after 5 seconds
       if (type === 'success' || type === 'info') {
