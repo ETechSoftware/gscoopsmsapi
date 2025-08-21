@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Members Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3498db;
+      --secondary: #2c3e50;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --warning: #f39c12;
+      --light: #ecf0f1;
+      --dark: #34495e;
+      --gray: #95a5a6;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .container {
+      width: 95%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 20px 0;
+      border-radius: 8px 8px 0 0;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+    
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .btn-success {
+      background-color: var(--success);
+      color: white;
+    }
+    
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+    }
+    
+    .btn-warning {
+      background-color: var(--warning);
+      color: white;
+    }
+    
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: white;
+      border-radius: 4px;
+      padding: 0 10px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      flex-grow: 1;
+      max-width: 400px;
+    }
+    
+    .search-box input {
+      border: none;
+      padding: 10px;
+      width: 100%;
+      outline: none;
+      background: transparent;
+    }
+    
+    .form-container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      display: none;
+    }
+    
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      transition: border 0.3s ease;
+    }
+    
+    .form-group input:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+    
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .table-container {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1000px;
+    }
+    
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    
+    th {
+      background-color: var(--light);
+      font-weight: 600;
+      color: var(--dark);
+      position: sticky;
+      top: 0;
+    }
+    
+    tr:hover {
+      background-color: #f8f9fa;
+    }
+    
+    .action-cell {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .action-btn {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+    
+    .edit-btn {
+      background-color: var(--primary);
+      color: white;
+    }
+    
+    .delete-btn {
+      background-color: var(--danger);
+      color: white;
+    }
+    
+    .action-btn:hover {
+      opacity: 0.8;
+    }
+    
+    .status-message {
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      display: none;
+    }
+    
+    .status-success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .status-error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .status-info {
+      background-color: #cce5ff;
+      color: #004085;
+      border: 1px solid #b8daff;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--gray);
+    }
+    
+    .required-field::after {
+      content: " *";
+      color: var(--danger);
+    }
+    
+    .error {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2) !important;
+    }
+    
+    .debug-panel {
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 20px;
+      font-family: monospace;
+      font-size: 14px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    .debug-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .debug-toggle {
+      cursor: pointer;
+      color: var(--primary);
+    }
+    
+    .debug-content {
+      display: block;
+    }
+    
+    .debug-line {
+      margin-bottom: 5px;
+      padding: 3px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .debug-timestamp {
+      color: #6c757d;
+      margin-right: 10px;
+    }
+    
+    @media (max-width: 768px) {
+      .controls {
+        flex-direction: column;
+      }
+      
+      .search-box {
+        max-width: 100%;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-content">
+        <h1><i class="fas fa-users"></i> Members Management System</h1>
+        <div id="statusMessage" class="status-message"></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button class="btn btn-primary" onclick="getAll()">
+        <i class="fas fa-sync"></i> Refresh All
+      </button>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by SN, Name, or Department..." oninput="filterMembers()">
+      </div>
+      <button class="btn btn-success" onclick="showAddForm()">
+        <i class="fas fa-plus"></i> Add New Member
+      </button>
+      <!--
+      <button class="btn btn-warning" onclick="toggleDebug()">
+        <i class="fas fa-bug"></i> Debug
+      </button>
+      -->
+    </div>
+
+    <div id="formContainer" class="form-container">
+      <div class="form-header">
+        <h2 id="formTitle">Add New Member</h2>
+        <button class="btn btn-danger" onclick="hideForm()">
+          <i class="fas fa-times"></i> Close
+        </button>
+      </div>
+      
+      <form id="memberForm">
+        <input type="hidden" id="ID">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="MFrom">From</label>
+            <input type="text" id="MFrom" placeholder="Start date">
+          </div>
+          <div class="form-group">
+            <label for="MTo">To</label>
+            <input type="text" id="MTo" placeholder="End date">
+          </div>
+          <div class="form-group">
+            <label for="SN">SN</label>
+            <input type="text" id="SN" placeholder="Serial number">
+          </div>
+          <div class="form-group">
+            <label for="MemId">Member ID</label>
+            <input type="text" id="MemId" placeholder="Member ID">
+          </div>
+          <div class="form-group">
+            <label for="MName">Name</label>
+            <input type="text" id="MName" placeholder="Full name">
+          </div>
+          <div class="form-group">
+            <label for="Dept">Department</label>
+            <input type="text" id="Dept" placeholder="Department">
+          </div>
+          <div class="form-group">
+            <label for="IndUpdate">Last Update</label>
+            <input type="text" id="IndUpdate" placeholder="Update indicator">
+          </div>
+          <div class="form-group">
+            <label for="MobileNo">Mobile No</label>
+            <input type="text" id="MobileNo" placeholder="Mobile number">
+          </div>
+          <div class="form-group">
+            <label for="Message">Message</label>
+            <input type="text" id="Message" placeholder="Message">
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn btn-danger" onclick="hideForm()">Cancel</button>
+          <button type="button" class="btn btn-success" id="saveBtn" onclick="saveMember()">Save Member</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-container">
+      <table id="membersTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>From</th>
+            <th>To</th>
+            <th>SN</th>
+            <th>MemId</th>
+            <th>Name</th>
+            <th>Dept</th>
+            <th>Update</th>
+            <th>Mobile</th>
+            <th>Message</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="membersTableBody">
+          <tr>
+            <td colspan="11" class="empty-state">
+              <i class="fas fa-info-circle" style="font-size: 48px; margin-bottom: 15px;"></i>
+              <p>No member data available. Click "Refresh All" to load data or "Add New Member" to create one.</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div hidden class="debug-panel">
+      <div class="debug-header">
+        <h3>Debug Console</h3>
+        <span class="debug-toggle" onclick="clearDebug()"><i class="fas fa-trash"></i> Clear</span>
+      </div>
+      <div id="debugContent" class="debug-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // Debug functions
+    function logDebug(message) {
+      const debugContent = document.getElementById('debugContent');
+      const timestamp = new Date().toLocaleTimeString();
+      const line = document.createElement('div');
+      line.className = 'debug-line';
+      line.innerHTML = `<span class="debug-timestamp">[${timestamp}]</span> ${message}`;
+      debugContent.appendChild(line);
+      debugContent.scrollTop = debugContent.scrollHeight;
+    }
+    
+    function toggleDebug() {
+      const debugContent = document.getElementById('debugContent');
+      debugContent.style.display = debugContent.style.display === 'block' ? 'none' : 'block';
+    }
+    
+    function clearDebug() {
+      document.getElementById('debugContent').innerHTML = '';
+    }
+
+    // API helper function
+    async function api(method, url, data) {
+      try {
+        logDebug(`API Call: ${method} ${url}`);
+        if (data) {
+          logDebug(`Request Data: ${JSON.stringify(data)}`);
+        }
+        
+        const options = {
+          method,
+          headers: {'Content-Type': 'application/json'}
+        };
+        
+        if (data) {
+          options.body = JSON.stringify(data);
+        }
+        
+        const response = await fetch(url, options);
+        const responseText = await response.text();
+        
+        logDebug(`Response Status: ${response.status}`);
+        logDebug(`Response Body: ${responseText}`);
+        
+        if (!response.ok) {
+          let errorData = { error: `HTTP error! status: ${response.status}` };
+          try {
+            errorData = JSON.parse(responseText);
+          } catch (e) {
+            // If response is not JSON, use the text as error message
+            errorData.error = responseText || errorData.error;
+          }
+          throw new Error(errorData.error);
+        }
+        
+        // Try to parse as JSON, return text if not JSON
+        try {
+          return JSON.parse(responseText);
+        } catch (e) {
+          return responseText;
+        }
+      } catch (error) {
+        logDebug(`API Error: ${error.message}`);
+        showStatus('Error: ' + error.message, 'error');
+        throw error;
+      }
+    }
+
+    // Global variables
+    let currentEditId = null;
+    let allMembers = [];
+
+    // DOM loaded event
+    document.addEventListener('DOMContentLoaded', () => {
+      logDebug('Application loaded');
+      getAll();
+    });
+
+    // Get all members
+    async function getAll() {
+      try {
+        showStatus('Loading members...', 'info');
+        logDebug('Fetching all members');
+        const members = await api('GET', 'api.php');
+        allMembers = Array.isArray(members) ? members : [members];
+        renderMembers(allMembers);
+        showStatus('Members loaded successfully', 'success');
+        logDebug(`Loaded ${allMembers.length} members`);
+      } catch (error) {
+        // Error is already handled in the api function
+      }
+    }
+
+    // Filter members based on search input
+    function filterMembers() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      logDebug(`Filtering members with term: ${searchTerm}`);
+      
+      if (!searchTerm) {
+        renderMembers(allMembers);
+        return;
+      }
+      
+      const filteredMembers = allMembers.filter(member => 
+        (member.SN && String(member.SN).toLowerCase().includes(searchTerm)) ||
+        (member.MName && String(member.MName).toLowerCase().includes(searchTerm)) ||
+        (member.Dept && String(member.Dept).toLowerCase().includes(searchTerm)) ||
+        (member.MemId && String(member.MemId).toLowerCase().includes(searchTerm))
+      );
+      
+      renderMembers(filteredMembers);
+      logDebug(`Found ${filteredMembers.length} matching members`);
+    }
+
+    // Render members to the table
+    function renderMembers(members) {
+      const tbody = document.getElementById('membersTableBody');
+      
+      if (!members || members.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="empty-state">
+              <i class="fas fa-search" style="font-size: 48px; margin-bottom: 15px;"></i>
+              <p>No members found matching your criteria</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      tbody.innerHTML = '';
+      
+      members.forEach(member => {
+        const row = document.createElement('tr');
+        
+        row.innerHTML = `
+          <td>${member.ID}</td>
+          <td>${member.MFrom || ''}</td>
+          <td>${member.MTo || ''}</td>
+          <td>${member.SN || ''}</td>
+          <td>${member.MemId || ''}</td>
+          <td>${member.MName || ''}</td>
+          <td>${member.Dept || ''}</td>
+          <td>${member.IndUpdate || ''}</td>
+          <td>${member.MobileNo || ''}</td>
+          <td>${member.Message || ''}</td>
+          <td class="action-cell">
+            <button class="action-btn edit-btn" onclick="editMember(${member.ID})">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="action-btn delete-btn" onclick="deleteMember(${member.ID})">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </td>
+        `;
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    // Show add form
+    function showAddForm() {
+      logDebug('Showing add form');
+      resetForm();
+      document.getElementById('formTitle').textContent = 'Add New Member';
+      document.getElementById('formContainer').style.display = 'block';
+    }
+
+    // Hide form
+    function hideForm() {
+      logDebug('Hiding form');
+      document.getElementById('formContainer').style.display = 'none';
+      resetForm();
+    }
+
+    // Reset form
+    function resetForm() {
+      document.getElementById('memberForm').reset();
+      currentEditId = null;
+      
+      // Clear validation styles
+      const inputs = document.querySelectorAll('#memberForm input');
+      inputs.forEach(input => {
+        input.classList.remove('error');
+      });
+      
+      logDebug('Form reset');
+    }
+
+    // Edit member
+    async function editMember(id) {
+      try {
+        showStatus('Loading member details...', 'info');
+        logDebug(`Editing member with ID: ${id}`);
+        const member = await api('GET', `api.php?id=${id}`);
+        
+        if (member) {
+          logDebug(`Member data loaded: ${JSON.stringify(member)}`);
+          
+          // Populate form fields
+          document.getElementById('ID').value = member.ID || '';
+          document.getElementById('MFrom').value = member.MFrom || '';
+          document.getElementById('MTo').value = member.MTo || '';
+          document.getElementById('SN').value = member.SN || '';
+          document.getElementById('MemId').value = member.MemId || '';
+          document.getElementById('MName').value = member.MName || '';
+          document.getElementById('Dept').value = member.Dept || '';
+          document.getElementById('IndUpdate').value = member.IndUpdate || '';
+          document.getElementById('MobileNo').value = member.MobileNo || '';
+          document.getElementById('Message').value = member.Message || '';
+          
+          currentEditId = member.ID;
+          document.getElementById('formTitle').textContent = 'Edit Member';
+          document.getElementById('formContainer').style.display = 'block';
+          showStatus('Member loaded for editing', 'success');
+          logDebug('Form populated with member data');
+        }
+      } catch (error) {
+        // Error is already handled in the api function
+      }
+    }
+
+    // Save member (create or update)
+    async function saveMember() {
+      try {
+        // Collect form data manually
+        const memberData = {
+          MFrom: document.getElementById('MFrom').value,
+          MTo: document.getElementById('MTo').value,
+          SN: document.getElementById('SN').value,
+          MemId: document.getElementById('MemId').value,
+          MName: document.getElementById('MName').value,
+          Dept: document.getElementById('Dept').value,
+          IndUpdate: document.getElementById('IndUpdate').value,
+          MobileNo: document.getElementById('MobileNo').value,
+          Message: document.getElementById('Message').value
+        };
+        
+        logDebug(`Saving member data: ${JSON.stringify(memberData)}`);
+        showStatus('Saving member...', 'info');
+        
+        if (currentEditId) {
+          // Update existing member - include ID in the data
+          memberData.ID = currentEditId;
+          logDebug(`Updating member with ID: ${currentEditId}`);
+          const result = await api('PUT', 'api.php', memberData);
+          
+          if (result && result.affected !== undefined) {
+            showStatus('Member updated successfully', 'success');
+            logDebug(`Update result: ${JSON.stringify(result)}`);
+          } else {
+            throw new Error('Update failed - no rows affected');
+          }
+        } else {
+          // Create new member
+          logDebug('Creating new member');
+          const result = await api('POST', 'api.php', memberData);
+          
+          if (result && result.id !== undefined) {
+            showStatus('Member created successfully', 'success');
+            logDebug(`Create result: ${JSON.stringify(result)}`);
+          } else {
+            throw new Error('Create failed - no ID returned');
+          }
+        }
+        
+        // Refresh the list and close the form
+        getAll();
+        hideForm();
+      } catch (error) {
+        // Error is already handled in the api function
+      }
+    }
+
+    // Delete member - FIXED VERSION
+    async function deleteMember(id) {
+      if (!confirm('Are you sure you want to delete this member? This action cannot be undone.')) {
+        logDebug('Delete operation cancelled by user');
+        return;
+      }
+      
+      try {
+        showStatus('Deleting member...', 'info');
+        logDebug(`Deleting member with ID: ${id}`);
+        
+        // Use the correct URL format for DELETE requests
+        const result = await api('DELETE', `api.php?id=${id}`);
+        
+        if (result && result.deleted !== undefined) {
+          showStatus('Member deleted successfully', 'success');
+          logDebug(`Delete result: ${JSON.stringify(result)}`);
+        } else {
+          throw new Error('Delete failed - no confirmation received');
+        }
+        
+        getAll();
+      } catch (error) {
+        // Error is already handled in the api function
+      }
+    }
+
+    // Show status message
+    function showStatus(message, type) {
+      const statusElement = document.getElementById('statusMessage');
+      statusElement.textContent = message;
+      statusElement.className = 'status-message';
+      
+      if (type === 'success') {
+        statusElement.classList.add('status-success');
+      } else if (type === 'error') {
+        statusElement.classList.add('status-error');
+      } else if (type === 'info') {
+        statusElement.classList.add('status-info');
+      }
+      
+      statusElement.style.display = 'block';
+      logDebug(`Status: ${type} - ${message}`);
+      
+      // Auto-hide success messages after 5 seconds
+      if (type === 'success' || type === 'info') {
+        setTimeout(() => {
+          statusElement.style.display = 'none';
+        }, 5000);
+      }
+    }
+  </script>
+</body>
+</html>
