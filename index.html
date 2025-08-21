@@ -268,14 +268,25 @@
       color: var(--gray);
     }
     
-    .required-field::after {
-      content: " *";
-      color: var(--danger);
+    .loading-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--primary);
     }
     
-    .error {
-      border-color: var(--danger) !important;
-      box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.2) !important;
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
     
     @media (max-width: 768px) {
@@ -392,9 +403,9 @@
         </thead>
         <tbody id="membersTableBody">
           <tr>
-            <td colspan="11" class="empty-state">
-              <i class="fas fa-info-circle" style="font-size: 48px; margin-bottom: 15px;"></i>
-              <p>No member data available. Click "Refresh All" to load data or "Add New Member" to create one.</p>
+            <td colspan="11" class="loading-state">
+              <div class="spinner"></div>
+              <p>Loading members data...</p>
             </td>
           </tr>
         </tbody>
@@ -403,10 +414,10 @@
   </div>
 
   <script>
-    // API configuration - UPDATE THIS to match your remote API
+    // API configuration
     const API_BASE_URL = 'https://softwaretech.page.gd';
     
-    // API helper function
+    // API helper function with enhanced error handling
     async function api(method, endpoint, data) {
       try {
         const url = `${API_BASE_URL}/${endpoint}`;
@@ -419,18 +430,37 @@
           options.body = JSON.stringify(data);
         }
         
+        // Add timeout to fetch request
+        const timeout = 8000; // 8 seconds
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeout);
+        options.signal = controller.signal;
+        
         const response = await fetch(url, options);
+        clearTimeout(timeoutId);
         
         if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+          // Try to get error message from response
+          let errorMessage = `HTTP error! status: ${response.status}`;
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData.error || errorMessage;
+          } catch (e) {
+            // If we can't parse JSON, use status text
+            errorMessage = response.statusText || errorMessage;
+          }
+          throw new Error(errorMessage);
         }
         
         return await response.json();
       } catch (error) {
-        console.error('API call failed:', error);
-        showStatus('Error: ' + error.message, 'error');
-        throw error;
+        if (error.name === 'AbortError') {
+          throw new Error('Request timeout - the server took too long to respond');
+        } else if (error.message.includes('Failed to fetch')) {
+          throw new Error('Network error - cannot connect to the server. Please check your internet connection and try again.');
+        } else {
+          throw error;
+        }
       }
     }
 
@@ -452,7 +482,22 @@
         renderMembers(allMembers);
         showStatus('Members loaded successfully', 'success');
       } catch (error) {
-        // Error is already handled in the api function
+        // Show error in table
+        const tbody = document.getElementById('membersTableBody');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="empty-state">
+              <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 15px; color: var(--danger);"></i>
+              <p>Error loading members: ${error.message}</p>
+              <button class="btn btn-primary" onclick="getAll()">
+                <i class="fas fa-sync"></i> Try Again
+              </button>
+            </td>
+          </tr>
+        `;
+        
+        // Also show error in status message
+        showStatus('Error: ' + error.message, 'error');
       }
     }
 
